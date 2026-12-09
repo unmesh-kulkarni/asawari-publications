@@ -1,4 +1,4 @@
-import Button from "./button";
+import Button, { buttonClasses } from "./button";
 import {
   Card,
   CardContent,
@@ -9,6 +9,7 @@ import {
 } from "./card";
 export {
   Button,
+  buttonClasses,
   Card,
   CardContent,
   CardDescription,
