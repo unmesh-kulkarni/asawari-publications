@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
+/* Saffron Reading Room theme: colours drawn from the Asawari Prakashan logo */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf6ec;
+  --foreground: #1f2a44;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-paper: #fbf6ec;
+  --color-sand: #f1e4cc;
+  --color-sand-deep: #e9d6b4;
+  --color-line: #e8d9bd;
+  --color-line-strong: #c9b795;
+  --color-ink: #1f2a44;
+  --color-ink-soft: #3a4560;
+  --color-muted: #56607a;
+  --color-mist: #cdd3e0;
+  --color-saffron: #b4461a;
+  --color-saffron-dark: #933812;
+
+  --font-serif: var(--font-martel), Georgia, serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-martel), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* --background: #0a0a0a;
-    --foreground: #ededed; */
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-martel), Georgia, serif;
+}
+
+::selection {
+  background: #b4461a;
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid #b4461a;
+  outline-offset: 2px;
 }
