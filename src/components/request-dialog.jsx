@@ -1,6 +1,10 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import Dialog from "@/components/ui/dialog";
+import Button from "@/components/ui/button";
+
+const inputBase =
+  "w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/20";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -12,6 +16,8 @@ export default function RequestDialog({ open, onClose }) {
   const [author, setAuthor] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | submitting | sent
+  const [serverError, setServerError] = useState(null);
   const nameRef = useRef(null);
   const emailRef = useRef(null);
   const phoneRef = useRef(null);
@@ -20,6 +26,8 @@ export default function RequestDialog({ open, onClose }) {
   useEffect(() => {
     if (open) {
       setErrors({});
+      setStatus("idle");
+      setServerError(null);
       setTimeout(() => nameRef.current?.focus(), 50);
     } else {
       setName("");
@@ -60,7 +68,8 @@ export default function RequestDialog({ open, onClose }) {
     ev.preventDefault();
     if (!validate()) return;
 
-    // setServerError(null);
+    setServerError(null);
+    setStatus("submitting");
 
     const payload = {
       name: name.trim(),
@@ -81,12 +90,13 @@ export default function RequestDialog({ open, onClose }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Request failed");
 
-      // success
-      alert("Request submitted. We'll contact you when it's available.");
-      onClose();
+      setStatus("sent");
     } catch (e) {
       console.error(e);
-      // setServerError(e.message || "Something went wrong");
+      setStatus("idle");
+      setServerError(
+        "We couldn't send your request. Please try again, or message us on WhatsApp."
+      );
     }
   };
 
@@ -97,119 +107,142 @@ export default function RequestDialog({ open, onClose }) {
       title="Request a Book"
       widthClass="max-w-md"
     >
+      {status === "sent" ? (
+        <div className="flex flex-col items-center gap-4 py-6 text-center" role="status">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sand text-saffron">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+          </div>
+          <p className="font-display text-2xl font-semibold">Request received</p>
+          <p className="text-sm leading-relaxed text-ink-soft">
+            Thank you. We&apos;ll contact you when the book is available.
+          </p>
+          <Button variant="secondary" onClick={onClose}>
+            Close
+          </Button>
+        </div>
+      ) : (
       <form onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm leading-relaxed text-ink-soft">
           Fill out this form to request a book. We'll contact you when it's
           available.
         </p>
 
         <div>
-          <label className="block text-sm mb-1">Name</label>
+          <label className="mb-1 block text-sm font-semibold">Name</label>
           <input
             ref={nameRef}
             name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className={`w-full px-3 py-2 border rounded text-sm ${
-              errors.name ? "border-red-500" : ""
+            className={`${inputBase} ${
+              errors.name ? "border-red-600" : "border-line-strong"
             }`}
             placeholder="Your name"
           />
           {errors.name && (
-            <p className="text-xs text-red-600 mt-1">{errors.name}</p>
+            <p className="text-xs text-red-700 mt-1">{errors.name}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm mb-1">Email</label>
+          <label className="mb-1 block text-sm font-semibold">Email</label>
           <input
             ref={emailRef}
             name="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={`w-full px-3 py-2 border rounded text-sm ${
-              errors.email || errors.contact ? "border-red-500" : ""
+            className={`${inputBase} ${
+              errors.email || errors.contact ? "border-red-600" : "border-line-strong"
             }`}
             placeholder="your.email@example.com"
           />
           {errors.email && (
-            <p className="text-xs text-red-600 mt-1">{errors.email}</p>
+            <p className="text-xs text-red-700 mt-1">{errors.email}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm mb-1">Phone Number</label>
+          <label className="mb-1 block text-sm font-semibold">Phone Number</label>
           <input
             ref={phoneRef}
             name="phone"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className={`w-full px-3 py-2 border rounded text-sm ${
-              errors.contact ? "border-red-500" : ""
+            className={`${inputBase} ${
+              errors.contact ? "border-red-600" : "border-line-strong"
             }`}
             placeholder="Your phone number"
           />
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-muted mt-1">
             We'll use this to contact you via WhatsApp
           </p>
         </div>
 
         {errors.contact && (
-          <p className="text-xs text-red-600">{errors.contact}</p>
+          <p className="text-xs text-red-700">{errors.contact}</p>
         )}
 
         <div>
-          <label className="block text-sm mb-1">Book Title</label>
+          <label className="mb-1 block text-sm font-semibold">Book Title</label>
           <input
             ref={titleRef}
             name="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
-            className={`w-full px-3 py-2 border rounded text-sm ${
-              errors.title ? "border-red-500" : ""
+            className={`${inputBase} ${
+              errors.title ? "border-red-600" : "border-line-strong"
             }`}
             placeholder="Title of the book you're looking for"
           />
           {errors.title && (
-            <p className="text-xs text-red-600 mt-1">{errors.title}</p>
+            <p className="text-xs text-red-700 mt-1">{errors.title}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm mb-1">Author (if known)</label>
+          <label className="mb-1 block text-sm font-semibold">Author (if known)</label>
           <input
             name="author"
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
-            className="w-full px-3 py-2 border rounded text-sm"
+            className={`${inputBase} border-line-strong`}
             placeholder="Author name"
           />
         </div>
 
         <div>
-          <label className="block text-sm mb-1">Additional Information</label>
+          <label className="mb-1 block text-sm font-semibold">Additional Information</label>
           <textarea
             name="notes"
             rows="4"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full px-3 py-2 border rounded text-sm"
+            className={`${inputBase} border-line-strong`}
             placeholder="Any additional details about the book or your request"
           />
         </div>
 
         <div>
-          <button
+          {serverError && (
+            <p className="mb-3 text-sm text-red-700" role="alert">
+              {serverError}
+            </p>
+          )}
+          <Button
             type="submit"
-            className="w-full bg-black text-white py-2 rounded text-sm"
+            className="w-full"
+            disabled={status === "submitting"}
           >
-            Submit Request
-          </button>
+            {status === "submitting" ? "Sending…" : "Submit Request"}
+          </Button>
         </div>
       </form>
+      )}
     </Dialog>
   );
 }

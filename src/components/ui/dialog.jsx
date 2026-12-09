@@ -33,23 +33,23 @@ export default function Dialog({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start md:items-center justify-center p-4 sm:p-6">
       <div
-        className="absolute inset-0 bg-black/50"
+        className="absolute inset-0 bg-ink/60 backdrop-blur-[2px]"
         onClick={() => closeOnOverlay && onClose()}
         aria-hidden="true"
       />
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full max-w-full ${smWidthClass} mx-auto bg-white rounded-lg shadow-xl ring-1 ring-slate-200 ${className}`}
+        className={`relative w-full max-w-full ${smWidthClass} mx-auto bg-paper rounded-xl shadow-2xl ring-1 ring-line ${className}`}
       >
         {title && (
-          <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b">
-            <h3 className="text-lg font-medium">{title}</h3>
+          <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-line">
+            <h3 className="font-display text-2xl font-semibold">{title}</h3>
             <button
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className="text-slate-600 hover:text-slate-900 ml-2"
+              className="ml-2 flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink"
             >
               ✕
             </button>
@@ -61,7 +61,7 @@ export default function Dialog({
           {children}
         </div>
 
-        {footer && <div className="px-4 sm:px-6 py-3 border-t">{footer}</div>}
+        {footer && <div className="px-4 sm:px-6 py-3 border-t border-line">{footer}</div>}
       </div>
     </div>,
     document.body

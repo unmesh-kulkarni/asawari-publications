@@ -5,7 +5,7 @@ function Card({ className, ...props }) {
   return (
     <div
       className={classNames(
-        "rounded-lg border bg-card text-card-foreground shadow-sm",
+        "rounded-xl bg-white text-ink shadow-[0_2px_0_var(--color-line)]",
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ function CardTitle({ className, ...props }) {
   return (
     <div
       className={classNames(
-        "text-2xl font-semibold leading-none tracking-tight",
+        "font-display text-2xl font-semibold leading-tight",
         className
       )}
       {...props}
@@ -36,10 +36,7 @@ function CardTitle({ className, ...props }) {
 
 function CardDescription({ className, ...props }) {
   return (
-    <div
-      className={classNames("text-sm text-muted-foreground", className)}
-      {...props}
-    />
+    <div className={classNames("text-sm text-muted", className)} {...props} />
   );
 }
 
