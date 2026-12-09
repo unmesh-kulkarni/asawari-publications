@@ -4,7 +4,7 @@ import Image from "next/image";
 import PageHeader from "@/components/page-header";
 
 const galleryImages = Array.from(
-  { length: 26 },
+  { length: 24 },
   (_, i) => `/images/library/lib (${i + 1}).webp`
 );
 
